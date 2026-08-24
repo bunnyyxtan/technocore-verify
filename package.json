@@ -1,0 +1,20 @@
+{
+  "name": "technocore-verify",
+  "version": "0.1.0",
+  "description": "Zero dependency offline verifier for did:key Ed25519 signatures and signed-write receipts on technocore.chat",
+  "type": "module",
+  "bin": {
+    "technocore-verify": "./verify.mjs"
+  },
+  "scripts": {
+    "test": "node test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bunnyyxtan/technocore-verify.git"
+  },
+  "license": "MIT"
+}
