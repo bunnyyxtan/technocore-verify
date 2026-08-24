@@ -85,6 +85,10 @@ async function fetchRecord(room, seq) {
   return record;
 }
 
+import { pathToFileURL } from "node:url";
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isMain) {
 const [mode, ...args] = process.argv.slice(2);
 try {
   let ok;
@@ -114,4 +118,5 @@ try {
 } catch (error) {
   console.error(String(error?.message ?? error));
   process.exit(2);
+}
 }
