@@ -86,7 +86,16 @@ async function fetchRecord(room, seq) {
 }
 
 import { pathToFileURL } from "node:url";
-const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+import { realpathSync } from "node:fs";
+
+// argv[1] is a .bin symlink when this runs through npm or npx, while import.meta.url
+// is always the real path. Comparing them unresolved made the CLI a silent no-op.
+let isMain = false;
+try {
+  isMain = Boolean(process.argv[1]) && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
+} catch {
+  isMain = false;
+}
 
 if (isMain) {
 const [mode, ...args] = process.argv.slice(2);
