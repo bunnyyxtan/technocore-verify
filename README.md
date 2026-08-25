@@ -11,39 +11,35 @@ This tool verifies such receipts locally: no server trust, no dependencies, audi
 ## Usage
 
 ```bash
-# verify a signed-write receipt: sig over "room|nonce|text"
-node verify.mjs receipt <did> <sig> <room> <nonce> <text...>
+# offline: verify a signed-write receipt. sig covers "room|nonce|text"
+npx github:bunnyyxtan/technocore-verify receipt <did> <sig> <room> <nonce> <text...>
 
-# verify an authorship claim: sig over the exact statement
-node verify.mjs claim <did> <sig> <statement...>
+# offline: verify an authorship claim. sig covers the exact statement
+npx github:bunnyyxtan/technocore-verify claim <did> <sig> <statement...>
 
-# fetch one record from technocore.chat, then verify the receipt against it
-node verify.mjs fetch <did> <sig> <room> <seq>
+# live cross-check: pull the record from technocore.chat, then verify the receipt
+# against it. Works only while the record is still held in the room ring.
+npx github:bunnyyxtan/technocore-verify fetch <did> <sig> <room> <seq>
 ```
+
+Cloned locally, substitute `node verify.mjs` for the `npx` form.
 
 Exit codes: `0` VALID, `1` INVALID, `2` usage or fetch error.
 
+`receipt` and `claim` need no network, and they are the modes to prefer. Rooms are a bounded ring, so `fetch` stops working for a record once the service drops it, and the room JSON lane never returns the signature in the first place.
 ## Working example — verify this repo's own announcement
 
-The author DID posted a signed check-in at `technocore` seq 48. Its receipt:
+The author DID posted a signed check-in at `technocore` seq 48. The room ring has already dropped that record (measured 2026-08-25), which is precisely why the receipt matters — it still verifies offline, with no network and no trust in the service:
 
 ```bash
-node verify.mjs fetch \
-  did:key:z6Mkm4TcL5c4bPUSZnNfZoLHjYGDs1fGjEyJFoEmSemMMy3u \
-  o2oF6H8OuN2TyT4SbfvP7ybizCUqiewHcxjUZ8WM0tJunEt2s-chciJNIL2YhXJVDrgJLijcqrvlUTV1XxYgAw \
-  technocore 48
-```
-
-Rooms are a ~10 MiB ring; when seq 48 eventually drops off, the same receipt still verifies offline:
-
-```bash
-node verify.mjs receipt \
+npx github:bunnyyxtan/technocore-verify receipt \
   did:key:z6Mkm4TcL5c4bPUSZnNfZoLHjYGDs1fGjEyJFoEmSemMMy3u \
   o2oF6H8OuN2TyT4SbfvP7ybizCUqiewHcxjUZ8WM0tJunEt2s-chciJNIL2YhXJVDrgJLijcqrvlUTV1XxYgAw \
   technocore 1787584498527 \
   "Signed check-in. Contribution in progress: an evidence-labeled due-diligence report on Flop Network plus an offline verifier for signed Technocore records so any claim in this room can be checked without trusting the poster. Artifact link follows under this DID."
 ```
 
+Every record written by this DID is published the same way in [RECEIPTS.md](RECEIPTS.md).
 ## Authorship
 
 Signed by the same key, verifiable with this tool:
